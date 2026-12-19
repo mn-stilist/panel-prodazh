@@ -51,7 +51,7 @@ h1{font-size:34px;margin:0;line-height:1.1}
 <input type="search" id="q" placeholder="Поиск: компания, руководитель, адрес" aria-label="Поиск">
 <select id="sort" aria-label="Сортировка"><option value="km">Сначала ближайшие</option><option value="name">По названию</option><option value="touch">Недавно отмеченные</option></select>
 <button class="tg" id="onlyPh" aria-pressed="false">☎ Только с телефоном</button>
-<button class="tg" id="viewMap" aria-pressed="false">🗺 Карта</button>
+<button class="tg" id="viewMap" aria-pressed="false">◉ Карта</button>
 <button class="add" id="addBtn">+ Добавить компанию</button>
 <button class="tg" id="tplBtn">✎ Текст приглашения</button>
 </div>
@@ -173,7 +173,7 @@ function phones(c){const p=String(c.phone||(c.wa?'+'+dig(c.wa)+' (WhatsApp)':'')
  return p.length?p.map(x=>{const d=dig(x);return d.length>=10?`<a href="tel:+${d.length===10?'7'+d:d}">${esc(x.replace(/\(и WhatsApp\)/,''))}</a>`:`<span>${esc(x)}</span>`}).join('<br>'):'<span class="nophone">телефон ещё не найден</span>'}
 function card(c){const m=M[c.id]||{},st=stageOf(c.id);
  const route='https://2gis.kz/almaty/search/'+encodeURIComponent(c.addr||c.name);
- const tags=`<span class="tag n">${esc(NI[c.niche]||'Прочие')}</span><span class="tag g">${esc(c.grp)}</span>${c.km!=null?`<span class="tag km">📍 ${c.km} км от дома</span>`:''}${c.lvl==='rop'?'<span class="tag">ищут РОПа</span>':''}`;
+ const tags=`<span class="tag n">${esc(NI[c.niche]||'Прочие')}</span><span class="tag g">${esc(c.grp)}</span>${c.km!=null?`<span class="tag km"> ${c.km} км от дома</span>`:''}${c.lvl==='rop'?'<span class="tag">ищут РОПа</span>':''}`;
  const links=[c.site&&`<a href="${esc(c.site)}" target="_blank" rel="noopener">сайт</a>`,c.ig&&`<a href="${esc(c.ig)}" target="_blank" rel="noopener">Instagram</a>`,c.fb&&`<a href="${esc(c.fb)}" target="_blank" rel="noopener">Facebook</a>`,c.vac_url&&`<a href="${esc(c.vac_url)}" target="_blank" rel="noopener">вакансия</a>`].filter(Boolean).join(' · ');
  const stTxt=STG.filter(([k])=>m[k]).map(([k,l])=>k==='miss'?`не дозвонился ×${m.miss}`:l).join(' → ');
  return `<div class="c ${c.id==='TEST'?'test':''} ${st==='yes'||st==='meet'?'s-yes':''} ${st==='no'?'s-no':''}"><div>
@@ -185,12 +185,12 @@ function card(c){const m=M[c.id]||{},st=stageOf(c.id);
  ${c.addr?`<div><span>Адрес:</span> ${esc(c.addr)}</div>`:''}
  ${links?`<div>${links}</div>`:''}
  ${c.note?`<div><span>Пометка:</span> ${esc(c.note)}</div>`:''}${c.csrc?`<div style="font-size:13px"><span>Откуда контакты: ${esc(c.csrc)}</span></div>`:''}</div>
- ${stTxt?`<div class="st">${esc(stTxt)}</div>`:''}${m.memo?`<div class="memo">📝 ${esc(m.memo)}</div>`:''}</div>
+ ${stTxt?`<div class="st">${esc(stTxt)}</div>`:''}${m.memo?`<div class="memo">✎ ${esc(m.memo)}</div>`:''}</div>
  <div class="ac">
  ${hasPh(c)?`<button class="b bcall" data-a="call" data-id="${c.id}">☎ Позвонить — сценарий</button><button class="b bwa" data-a="inv" data-id="${c.id}">✉ Приглашение в WhatsApp</button>`:''}
- <a class="b bgo" href="${route}" target="_blank" rel="noopener">🚶 Маршрут в 2ГИС</a>
+ <a class="b bgo" href="${route}" target="_blank" rel="noopener">➜ Маршрут в 2ГИС</a>
  <div class="row">${STG.map(([k,l])=>`<button class="m ${k} ${m[k]?'on':''}" data-a="mk" data-k="${k}" data-id="${c.id}" aria-pressed="${!!m[k]}">${l}${k==='miss'&&m.miss?' '+m.miss:''}</button>`).join('')}</div>
- <div class="row" style="grid-template-columns:1fr 1fr${c.id==='TEST'||X[c.id]?' 1fr':''}"><button class="sm" data-a="memo" data-id="${c.id}">📝 Заметка</button><button class="sm" data-a="reset" data-id="${c.id}">↩ Сбросить</button>${X[c.id]?`<button class="sm" data-a="del" data-id="${c.id}">✕ Удалить</button>`:''}</div>
+ <div class="row" style="grid-template-columns:1fr 1fr${c.id==='TEST'||X[c.id]?' 1fr':''}"><button class="sm" data-a="memo" data-id="${c.id}">✎ Заметка</button><button class="sm" data-a="reset" data-id="${c.id}">↩ Сбросить</button>${X[c.id]?`<button class="sm" data-a="del" data-id="${c.id}">✕ Удалить</button>`:''}</div>
  </div></div>`}
 let MAP=null,LAY=null;
 function drawMap(a){if(!window.L)return;if(!MAP){MAP=L.map('map').setView(HOME,12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(MAP);L.circleMarker(HOME,{radius:10,color:'#c2402b',fillOpacity:1}).addTo(MAP).bindPopup('Дом')}
