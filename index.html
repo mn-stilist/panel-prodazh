@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Панель продаж</title>
+<meta name="claude:search" content="Рабочая панель продаж: единая база компаний Алматы с телефонами, сайтами, адресами и расстоянием, фильтрами по нише и ступени, картой, сценарием звонка, приглашением в WhatsApp и отметками звонков, приглашений, встреч и визитов.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light;--ink:#101418;--mute:#4b5866;--line:#dfe5eb;--bg:#f4f7fa;--blue:#2459c8;--green:#1f9d57;--red:#c2402b;--or:#e0701a;--yel:#ffd84a;--vio:#6a3fc1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Arial,Helvetica,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.w{max-width:1280px;margin:0 auto;padding:0 18px}
+</style></head><body>
+
+<style>
+#gate{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:50}
+#gate .g{background:#fff;border-radius:24px;padding:30px;max-width:420px;width:92%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+#gate h2{margin:0 0 6px;font-size:28px}#gate p{color:var(--mute);margin:0 0 16px}
+#gate input{width:100%;font-size:20px;padding:12px;border:2px solid var(--line);border-radius:14px;text-align:center}
+#gate button{margin-top:12px;width:100%;border:0;border-radius:14px;padding:14px;background:var(--green);color:#fff;font-weight:800;font-size:19px}
+</style>
+<div id="gate"><div class="g"><h2>Панель продаж</h2><p>Введите пароль</p><input id="pw" type="password" autocomplete="current-password" aria-label="Пароль"><button id="pwb">Войти</button><p id="pwe" style="color:var(--red);margin-top:10px"></p></div></div>
+
+<style>
+.hd{background:#fff;border-bottom:1px solid var(--line)}
+.hd .w{padding-top:18px;padding-bottom:14px}
+.t1{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{font-size:34px;margin:0;line-height:1.1}
+.sync{font-size:14px;color:var(--mute)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:14px}
+.k{border-radius:16px;padding:10px 14px;background:var(--bg);border:0;text-align:left;color:var(--ink)}
+.k b{display:block;font-size:28px;line-height:1.1}.k span{font-size:14px;color:var(--mute)}
+.k.on{outline:3px solid var(--ink)}
+.k1 b{color:var(--blue)}.k2 b{color:var(--or)}.k3 b{color:var(--green)}.k4 b{color:var(--vio)}.k5 b{color:var(--red)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.bar input[type=search]{flex:1 1 240px;padding:11px 14px;border:2px solid var(--line);border-radius:14px;font-size:17px}
+.bar select{padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:#fff;font-size:16px}
+.tg{border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;font-weight:700;font-size:16px;color:var(--ink)}
+.tg.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.add{border:0;background:var(--blue);color:#fff;border-radius:14px;padding:11px 16px;font-weight:800}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.ch{border:2px solid var(--line);background:#fff;border-radius:20px;padding:5px 12px;font-size:14px;font-weight:700;color:var(--mute)}
+.ch.on{background:var(--blue);border-color:var(--blue);color:#fff}
+</style>
+<div class="hd"><div class="w">
+<div class="t1"><h1>Панель продаж</h1><span class="sync" id="sync"></span></div>
+<div class="kp" id="kp"></div>
+<div class="bar">
+<input type="search" id="q" placeholder="Поиск: компания, руководитель, адрес" aria-label="Поиск">
+<select id="sort" aria-label="Сортировка"><option value="km">Сначала ближайшие</option><option value="name">По названию</option><option value="touch">Недавно отмеченные</option></select>
+<button class="tg" id="onlyPh" aria-pressed="false">☎ Только с телефоном</button>
+<button class="tg" id="viewMap" aria-pressed="false">🗺 Карта</button>
+<button class="add" id="addBtn">+ Добавить компанию</button>
+<button class="tg" id="tplBtn">✎ Текст приглашения</button>
+</div>
+<div class="chips" id="grp"></div>
+<div class="chips" id="nic"></div>
+</div></div>
+
+<style>
+#map{height:560px;border-radius:20px;margin:16px 0;display:none}
+.cnt{color:var(--mute);margin:14px 0 8px;font-size:15px}
+.list{display:grid;gap:12px;padding-bottom:40px}
+.c{background:#fff;border-radius:20px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;border:3px solid transparent}
+.c.test{border:3px dashed var(--or);background:#fffaf2}
+.c.s-yes{border-color:#9fd3b5}.c.s-no{opacity:.55}
+.nm{font-size:21px;font-weight:800;line-height:1.25}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.tag{font-size:13px;font-weight:700;border-radius:10px;padding:2px 10px;background:var(--bg);color:var(--mute)}
+.tag.n{background:#eaf0fd;color:var(--blue)}.tag.g{background:#fff3c4;color:#8a5200}.tag.km{background:#e9f7ef;color:var(--green)}
+.inf{font-size:15px;color:var(--ink)}.inf div{margin:2px 0}.inf span{color:var(--mute)}
+.inf a{color:var(--blue);font-weight:700}
+.ph a{font-size:19px;font-weight:800;color:var(--ink);text-decoration:none;white-space:nowrap}
+.nophone{color:var(--mute);font-style:italic}
+.st{margin-top:8px;font-size:15px;font-weight:800;color:var(--green)}
+.memo{margin-top:6px;background:#fff7e0;border-radius:10px;padding:6px 10px;font-size:15px}
+.ac{display:flex;flex-direction:column;gap:7px}
+.b{border:0;border-radius:12px;padding:11px 12px;font-weight:800;font-size:16px;color:#fff;text-align:center;text-decoration:none;display:block}
+.bwa{background:var(--green)}.bcall{background:var(--blue)}.bgo{background:var(--or)}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.m{border:2px solid var(--line);background:#fff;border-radius:10px;padding:7px 4px;font-size:13.5px;font-weight:800;color:var(--mute)}
+.m.on{color:#fff}
+.m.on.miss{background:#7a8699;border-color:#7a8699}.m.on.inv{background:var(--or);border-color:var(--or)}.m.on.yes{background:var(--green);border-color:var(--green)}
+.m.on.meet{background:var(--vio);border-color:var(--vio)}.m.on.visit{background:var(--blue);border-color:var(--blue)}.m.on.no{background:var(--red);border-color:var(--red)}
+.sm{border:2px solid var(--line);background:#fff;border-radius:10px;padding:7px;font-size:14px;font-weight:700;color:var(--mute)}
+.more{text-align:center;margin:6px 0 30px}
+@media(max-width:860px){.c{grid-template-columns:1fr}}
+</style>
+<div class="w">
+<div id="map"></div>
+<div class="cnt" id="cnt"></div>
+<div class="list" id="list"></div>
+<div class="more"><button class="tg" id="moreBtn">Показать ещё</button></div>
+</div>
+
+<style>
+.md{position:fixed;inset:0;background:rgba(16,20,24,.5);display:none;align-items:flex-start;justify-content:center;padding:20px;overflow:auto;z-index:40}
+.md.on{display:flex}
+.mb{background:#fff;border-radius:22px;max-width:680px;width:100%;padding:24px;margin:auto}
+.mb h3{margin:0 0 6px;font-size:24px}
+.mb textarea,.mb input,.mb select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:17px;margin-top:6px}
+.mb textarea{min-height:240px;line-height:1.45}
+.mb label{display:block;margin-top:10px;font-weight:700;font-size:15px}
+.say{background:#eef3fd;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:17px}
+.mr{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.mr .b{flex:1 1 160px}
+.cancel{background:#fff;color:var(--mute);border:2px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:12px 20px;display:none;z-index:60;font-size:16px}
+.hint{font-size:14px;color:var(--mute)}
+</style>
+<div class="md" id="md"><div class="mb" id="mbody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const CFG=window.PANEL_CFG||{};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dig=s=>String(s||'').replace(/\D/g,'');
+let NI={},HOME=[43.22556,76.96411],C=[],M={},X={},S={tpl:''};
+let F={q:'',grp:'',nic:'',stage:'',ph:false,sort:'km',map:false},SHOW=60;
+const STG=[['miss','Не дозвонился'],['inv','Пригласил'],['yes','«Да»'],['meet','Встреча'],['visit','Визит'],['no','Отказ']];
+const DEFTPL='{Имя}, добрый день!\n\nЭто Мурат Накупов, мы только что говорили по телефону. Как обещал — приглашение.\n\n*«То, о чём вам не докладывают»*\nЗакрытая онлайн-встреча для руководителей.\n\n[дата и время]\n\nОтветьте «Да» — и я пришлю ссылку.\n\nМурат Накупов\n+7 701 743 80 61';
+const SCRIPT=[['Секретарю','«Здравствуйте! Меня зовут Мурат Накупов. Подскажите, как зовут руководителя компании? У меня для него именное приглашение. Куда удобнее прислать — его WhatsApp или WhatsApp офиса?»'],
+['Руководителю','«[Имя], здравствуйте! Меня зовут Мурат Накупов, займу одну минуту. Я много лет выстраиваю продажи в компаниях. Провожу закрытую онлайн-встречу для руководителей — «То, о чём вам не докладывают». Пришлю вам именное приглашение в WhatsApp на этот номер?»'],
+['«Пришлите информацию»','«Конечно, пришлю сразу после разговора. На этот номер удобно?»'],
+['«Нам не надо»','«Понимаю, не отнимаю время. Хорошего дня!» — и всё, не уговаривать.'],
+['«Руководителя нет»','«Как его зовут и когда удобнее перезвонить?» — записать в заметку.']];
+// ---------- storage ----------
+const LS='panel-prodazh-';
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(LS+k);return v?JSON.parse(v):d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}};
+const DB=!!(CFG.url&&CFG.key);
+const H={'apikey':CFG.key,'Content-Type':'application/json'};
+async function dbGet(t){const r=await fetch(CFG.url+'/rest/v1/'+t+'?select=*',{headers:H});if(!r.ok)throw new Error(r.status);return r.json()}
+async function dbPut(t,row){const r=await fetch(CFG.url+'/rest/v1/'+t,{method:'POST',headers:Object.assign({'Prefer':'resolution=merge-duplicates'},H),body:JSON.stringify(row)});if(!r.ok)throw new Error(r.status)}
+async function dbDel(t,id){await fetch(CFG.url+'/rest/v1/'+t+'?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:H})}
+function syncMsg(t,bad){$('sync').textContent=t;$('sync').style.color=bad?'var(--red)':'var(--mute)'}
+async function saveMark(id){const m=M[id]||{};m.t=Date.now();M[id]=m;lsSet('marks',M);
+ if(DB){try{await dbPut('marks',{id,data:m,updated_at:new Date().toISOString()});syncMsg('✓ Сохранено в базе')}catch(e){syncMsg('⚠ Нет связи с базой — отметка сохранена на этом компьютере',1)}}}
+async function load(){
+ const d=await (await fetch('data.json',{cache:'no-store'})).json();NI=d.niches;HOME=d.home;C=d.companies;
+ M=lsGet('marks',{});X=lsGet('extra',{});S.tpl=lsGet('tpl',DEFTPL);
+ if(DB){try{const [mk,ex,st]=await Promise.all([dbGet('marks'),dbGet('extra'),dbGet('settings')]);
+   M={};mk.forEach(r=>M[r.id]=r.data);X={};ex.forEach(r=>X[r.id]=r.data);st.forEach(r=>{if(r.id==='tpl')S.tpl=r.value});
+   lsSet('marks',M);lsSet('extra',X);syncMsg('✓ Данные из базы загружены')}catch(e){syncMsg('⚠ База недоступна — работаем с копией на этом компьютере',1)}}
+ else syncMsg('Отметки хранятся на этом компьютере');
+}
+const TEST={id:'TEST',name:'ТЕСТ — отработка на себе',niche:'other',grp:'Тест',phone:'+7 701 743 80 61',wa:'77017438061',head:'Мурат Базылжанович',addr:'Алматы, ул. Каменистая, 23',km:0,lat:43.22556,lon:76.96411,note:'Здесь можно нажимать всё подряд и потом нажать «Сбросить».'};
+function all(){return [TEST].concat(C,Object.values(X))}
+function stageOf(id){const m=M[id]||{};if(m.no)return 'no';if(m.visit)return 'visit';if(m.meet)return 'meet';if(m.yes)return 'yes';if(m.inv)return 'inv';if(m.miss)return 'miss';return ''}
+function hasPh(c){return !!(dig(c.phone)||dig(c.wa))}
+// ---------- render ----------
+function kpis(){const a=all().filter(c=>c.id!=='TEST');const cnt=k=>a.filter(c=>(M[c.id]||{})[k]).length;
+ const K=[['','Всего',a.length,'k0'],['ph','С телефоном',a.filter(hasPh).length,'k1'],['inv','Пригласил',cnt('inv'),'k2'],['yes','«Да»',cnt('yes'),'k3'],['meet','Встреча',cnt('meet'),'k4'],['visit','Визит',cnt('visit'),'k1'],['no','Отказ',cnt('no'),'k5']];
+ $('kp').innerHTML=K.map(([k,t,n,c])=>`<button class="k ${c} ${(k==='ph'?F.ph:F.stage===k&&k)?'on':''}" data-kp="${k}"><b>${n}</b><span>${t}</span></button>`).join('')}
+function chips(){const a=all();const g={};a.forEach(c=>{g[c.grp]=(g[c.grp]||0)+1});
+ $('grp').innerHTML=`<button class="ch ${!F.grp?'on':''}" data-grp="">Все группы</button>`+Object.keys(g).filter(x=>x!=='Тест').map(x=>`<button class="ch ${F.grp===x?'on':''}" data-grp="${esc(x)}">${esc(x)} · ${g[x]}</button>`).join('');
+ const n={};a.forEach(c=>{if(c.id!=='TEST')n[c.niche]=(n[c.niche]||0)+1});
+ $('nic').innerHTML=`<button class="ch ${!F.nic?'on':''}" data-nic="">Все ниши</button>`+Object.keys(NI).filter(k=>n[k]).map(k=>`<button class="ch ${F.nic===k?'on':''}" data-nic="${k}">${esc(NI[k])} · ${n[k]}</button>`).join('')}
+function filtered(){const q=F.q.toLowerCase();
+ let a=all().filter(c=>{if(c.id==='TEST')return !F.grp&&!F.nic&&!F.stage&&!q;
+  if(F.grp&&c.grp!==F.grp)return false;if(F.nic&&c.niche!==F.nic)return false;if(F.ph&&!hasPh(c))return false;
+  if(F.stage&&!(M[c.id]||{})[F.stage])return false;
+  if(q&&!((c.name+' '+(c.head||'')+' '+(c.addr||'')+' '+(c.vac||'')).toLowerCase().includes(q)))return false;return true});
+ const t=a.filter(c=>c.id==='TEST');a=a.filter(c=>c.id!=='TEST');
+ if(F.sort==='km')a.sort((x,y)=>(x.km??999)-(y.km??999));else if(F.sort==='name')a.sort((x,y)=>x.name.localeCompare(y.name,'ru'));else a.sort((x,y)=>((M[y.id]||{}).t||0)-((M[x.id]||{}).t||0));
+ return t.concat(a)}
+function phones(c){const p=String(c.phone||(c.wa?'+'+dig(c.wa)+' (WhatsApp)':'')).split(/[,;]/).map(s=>s.trim()).filter(Boolean);
+ return p.length?p.map(x=>{const d=dig(x);return d.length>=10?`<a href="tel:+${d.length===10?'7'+d:d}">${esc(x.replace(/\(и WhatsApp\)/,''))}</a>`:`<span>${esc(x)}</span>`}).join('<br>'):'<span class="nophone">телефон ещё не найден</span>'}
+function card(c){const m=M[c.id]||{},st=stageOf(c.id);
+ const route='https://2gis.kz/almaty/search/'+encodeURIComponent(c.addr||c.name);
+ const tags=`<span class="tag n">${esc(NI[c.niche]||'Прочие')}</span><span class="tag g">${esc(c.grp)}</span>${c.km!=null?`<span class="tag km">📍 ${c.km} км от дома</span>`:''}${c.lvl==='rop'?'<span class="tag">ищут РОПа</span>':''}`;
+ const links=[c.site&&`<a href="${esc(c.site)}" target="_blank" rel="noopener">сайт</a>`,c.ig&&`<a href="${esc(c.ig)}" target="_blank" rel="noopener">Instagram</a>`,c.fb&&`<a href="${esc(c.fb)}" target="_blank" rel="noopener">Facebook</a>`,c.vac_url&&`<a href="${esc(c.vac_url)}" target="_blank" rel="noopener">вакансия</a>`].filter(Boolean).join(' · ');
+ const stTxt=STG.filter(([k])=>m[k]).map(([k,l])=>k==='miss'?`не дозвонился ×${m.miss}`:l).join(' → ');
+ return `<div class="c ${c.id==='TEST'?'test':''} ${st==='yes'||st==='meet'?'s-yes':''} ${st==='no'?'s-no':''}"><div>
+ <div class="nm">${esc(c.name)}</div><div class="tags">${tags}</div>
+ <div class="inf">${c.head?`<div><span>Руководитель:</span> <b>${esc(c.head)}</b></div>`:''}
+ <div class="ph">${phones(c)}</div>
+ ${c.vac?`<div><span>Ищут:</span> ${esc(c.vac)}${c.sal?' · '+esc(c.sal):''}</div>`:''}
+ ${c.what?`<div><span>Чем занимаются:</span> ${esc(c.what)}</div>`:''}
+ ${c.addr?`<div><span>Адрес:</span> ${esc(c.addr)}</div>`:''}
+ ${links?`<div>${links}</div>`:''}
+ ${c.note?`<div><span>Пометка:</span> ${esc(c.note)}</div>`:''}${c.csrc?`<div style="font-size:13px"><span>Откуда контакты: ${esc(c.csrc)}</span></div>`:''}</div>
+ ${stTxt?`<div class="st">${esc(stTxt)}</div>`:''}${m.memo?`<div class="memo">📝 ${esc(m.memo)}</div>`:''}</div>
+ <div class="ac">
+ ${hasPh(c)?`<button class="b bcall" data-a="call" data-id="${c.id}">☎ Позвонить — сценарий</button><button class="b bwa" data-a="inv" data-id="${c.id}">✉ Приглашение в WhatsApp</button>`:''}
+ <a class="b bgo" href="${route}" target="_blank" rel="noopener">🚶 Маршрут в 2ГИС</a>
+ <div class="row">${STG.map(([k,l])=>`<button class="m ${k} ${m[k]?'on':''}" data-a="mk" data-k="${k}" data-id="${c.id}" aria-pressed="${!!m[k]}">${l}${k==='miss'&&m.miss?' '+m.miss:''}</button>`).join('')}</div>
+ <div class="row" style="grid-template-columns:1fr 1fr${c.id==='TEST'||X[c.id]?' 1fr':''}"><button class="sm" data-a="memo" data-id="${c.id}">📝 Заметка</button><button class="sm" data-a="reset" data-id="${c.id}">↩ Сбросить</button>${X[c.id]?`<button class="sm" data-a="del" data-id="${c.id}">✕ Удалить</button>`:''}</div>
+ </div></div>`}
+let MAP=null,LAY=null;
+function drawMap(a){if(!window.L)return;if(!MAP){MAP=L.map('map').setView(HOME,12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(MAP);L.circleMarker(HOME,{radius:10,color:'#c2402b',fillOpacity:1}).addTo(MAP).bindPopup('Дом')}
+ if(LAY)LAY.remove();LAY=L.layerGroup().addTo(MAP);
+ a.filter(c=>c.lat&&c.id!=='TEST').forEach(c=>{const st=stageOf(c.id);const col={yes:'#1f9d57',meet:'#6a3fc1',visit:'#2459c8',inv:'#e0701a',no:'#7a8699',miss:'#9aa4b1'}[st]||'#2459c8';
+  L.circleMarker([c.lat,c.lon],{radius:7,color:col,fillOpacity:.8}).addTo(LAY).bindPopup(`<b>${esc(c.name)}</b><br>${esc(NI[c.niche]||'')}<br>${c.km??''} км<br>${esc(c.phone||'телефон не найден')}`)});
+ setTimeout(()=>MAP.invalidateSize(),50)}
+function draw(){kpis();chips();const a=filtered();
+ $('cnt').textContent=`Показано ${Math.min(SHOW,a.length)} из ${a.length}`;
+ $('list').innerHTML=a.slice(0,SHOW).map(card).join('')||'<div class="c">Никого не нашлось — измените фильтр.</div>';
+ $('moreBtn').style.display=a.length>SHOW?'':'none';
+ $('map').style.display=F.map?'block':'none';if(F.map)drawMap(a)}
+// ---------- modals ----------
+const md=$('md'),mb=$('mbody');let MID=null;
+function openM(h){mb.innerHTML=h;md.classList.add('on');const f=mb.querySelector('textarea,input,button');if(f)f.focus()}
+function closeM(){md.classList.remove('on')}
+md.addEventListener('click',e=>{if(e.target===md)closeM()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+function find(id){return all().find(c=>c.id===id)}
+function first(c){const m=M[c.id]||{};let h=m.name||c.head||'';h=h.split(',')[0].replace(/\(.*?\)/g,'').trim();const p=h.split(/\s+/);return p.length>=3?p[1]+' '+p[2]:p.length===2&&/вич|вна$/.test(p[1])?h:h}
+function inviteText(c){return S.tpl.split('{Имя}').join(first(c)||'Здравствуйте').split('{Компания}').join(c.name)}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
+function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Текст скопирован'),()=>toast('Выделите текст и нажмите Ctrl+C'))}
+async function act(a,id,k){const c=find(id);M[id]=M[id]||{};const m=M[id];
+ if(a==='mk'){if(k==='miss'){m.miss=(m.miss||0)+1}else m[k]=m[k]?0:Date.now();await saveMark(id);draw();return}
+ if(a==='reset'){M[id]={};await saveMark(id);draw();toast('Отметки сброшены');return}
+ if(a==='memo'){MID=id;openM(`<h3>Заметка: ${esc(c.name)}</h3><label for="mmn">Имя руководителя (как обращаться)</label><input id="mmn" value="${esc(m.name||'')}"><label for="mmt">Заметка</label><textarea id="mmt" style="min-height:120px">${esc(m.memo||'')}</textarea><div class="mr"><button class="b cancel" data-c="x">Отмена</button><button class="b bwa" data-c="memo">Сохранить</button></div>`);return}
+ if(a==='call'){MID=id;openM(`<h3>☎ ${esc(c.name)}</h3><div class="ph" style="margin:6px 0 10px">${phones(c)}</div>${c.head?`<div>Руководитель: <b>${esc(c.head)}</b></div>`:''}${SCRIPT.map(([t,s])=>`<div class="say"><b>${esc(t)}:</b> ${esc(s)}</div>`).join('')}<p class="hint">Задача звонка — не продать, а узнать: работает ли компания, как зовут руководителя и куда прислать приглашение.</p><div class="mr"><button class="b cancel" data-c="x">Закрыть</button><button class="b" style="background:#7a8699" data-c="miss">Не дозвонился</button><button class="b bwa" data-c="toinv">Согласен — приглашение</button></div>`);return}
+ if(a==='inv'){MID=id;openM(`<h3>✉ Приглашение: ${esc(c.name)}</h3><p class="hint">Проверьте имя и текст. Можно поправить прямо здесь.</p><textarea id="itx">${esc(inviteText(c))}</textarea><label for="iwa">WhatsApp</label><input id="iwa" value="${esc(dig(c.wa)||dig(c.phone).slice(0,11))}"><div class="mr"><button class="b cancel" data-c="x">Отмена</button><button class="b" style="background:var(--blue)" data-c="copy">Копировать</button><button class="b bwa" data-c="send">Открыть WhatsApp</button></div>`);return}
+ if(a==='del'){delete X[id];lsSet('extra',X);if(DB)try{await dbDel('extra',id)}catch(e){};draw();toast('Компания удалена')}}
+mb.addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c,c=find(MID);M[MID]=M[MID]||{};const m=M[MID];
+ if(k==='x')return closeM();
+ if(k==='memo'){m.name=$('mmn').value.trim();m.memo=$('mmt').value.trim();await saveMark(MID);closeM();draw();toast('Заметка сохранена')}
+ if(k==='miss'){m.miss=(m.miss||0)+1;await saveMark(MID);closeM();draw();toast('Отмечено: не дозвонился')}
+ if(k==='toinv'){closeM();act('inv',MID)}
+ if(k==='copy')copy($('itx').value);
+ if(k==='send'){const n=dig($('iwa').value);window.open('https://wa.me/'+n+'?text='+encodeURIComponent($('itx').value),'_blank');m.inv=m.inv||Date.now();await saveMark(MID);closeM();draw();toast('Отмечено: пригласил')}
+ if(k==='tpl'){S.tpl=$('tpl').value;lsSet('tpl',S.tpl);if(DB)try{await dbPut('settings',{id:'tpl',value:S.tpl})}catch(e){};closeM();toast('Текст приглашения сохранён')}
+ if(k==='tpld'){$('tpl').value=DEFTPL}
+ if(k==='add'){const n=$('an').value.trim();if(!n){toast('Введите название');return}const id='x'+Date.now();
+  X[id]={id,name:n,phone:$('ap').value.trim(),wa:dig($('ap').value),head:$('ah').value.trim(),addr:$('aa').value.trim(),niche:$('ani').value,grp:'Добавлены вручную',note:$('ano').value.trim()};
+  lsSet('extra',X);if(DB)try{await dbPut('extra',{id,data:X[id]})}catch(e){};closeM();draw();toast('Компания добавлена')}});
+// ---------- controls ----------
+document.addEventListener('click',e=>{const t=e.target;
+ const kp=t.closest('[data-kp]');if(kp){const k=kp.dataset.kp;if(k==='ph')F.ph=!F.ph;else F.stage=F.stage===k?'':k;SHOW=60;draw();return}
+ const g=t.closest('[data-grp]');if(g){F.grp=g.dataset.grp;SHOW=60;draw();return}
+ const n=t.closest('[data-nic]');if(n){F.nic=n.dataset.nic;SHOW=60;draw();return}
+ const a=t.closest('[data-a]');if(a){act(a.dataset.a,a.dataset.id,a.dataset.k)}});
+$('q').addEventListener('input',e=>{F.q=e.target.value;SHOW=60;draw()});
+$('sort').addEventListener('change',e=>{F.sort=e.target.value;draw()});
+$('onlyPh').addEventListener('click',e=>{F.ph=!F.ph;e.currentTarget.classList.toggle('on',F.ph);e.currentTarget.setAttribute('aria-pressed',F.ph);draw()});
+$('viewMap').addEventListener('click',e=>{F.map=!F.map;e.currentTarget.classList.toggle('on',F.map);e.currentTarget.setAttribute('aria-pressed',F.map);draw()});
+$('moreBtn').addEventListener('click',()=>{SHOW+=60;draw()});
+$('tplBtn').addEventListener('click',()=>{MID=null;openM(`<h3>Текст приглашения</h3><p class="hint">{Имя} заменится именем руководителя, {Компания} — названием. Звёздочки *так* в WhatsApp делают текст жирным.</p><textarea id="tpl">${esc(S.tpl)}</textarea><div class="mr"><button class="b cancel" data-c="x">Отмена</button><button class="b" style="background:#7a8699" data-c="tpld">Вернуть исходный</button><button class="b bwa" data-c="tpl">Сохранить</button></div>`)});
+$('addBtn').addEventListener('click',()=>{MID=null;openM(`<h3>Добавить компанию</h3><label for="an">Название *</label><input id="an"><label for="ap">Телефон / WhatsApp</label><input id="ap" placeholder="+7 7__ ___ __ __"><label for="ah">Руководитель</label><input id="ah"><label for="aa">Адрес</label><input id="aa"><label for="ani">Ниша</label><select id="ani">${Object.keys(NI).map(k=>`<option value="${k}">${esc(NI[k])}</option>`).join('')}</select><label for="ano">Пометка</label><input id="ano" placeholder="например: сосед мебельной компании"><div class="mr"><button class="b cancel" data-c="x">Отмена</button><button class="b bwa" data-c="add">Добавить</button></div>`)});
+// ---------- gate ----------
+async function enter(){const v=$('pw').value;const h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))).map(b=>b.toString(16).padStart(2,'0')).join('');
+ if(!CFG.pw||h===CFG.pw){try{sessionStorage.setItem(LS+'ok','1')}catch(e){};$('gate').style.display='none';await load();draw()}else $('pwe').textContent='Неверный пароль'}
+$('pwb').addEventListener('click',enter);$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
+let ok=false;try{ok=sessionStorage.getItem(LS+'ok')==='1'}catch(e){}
+if(!CFG.pw||ok){$('gate').style.display='none';load().then(draw)}
+}
+</script>
+</body></html>
