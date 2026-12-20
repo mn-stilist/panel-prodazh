@@ -78,6 +78,7 @@ h1{font-size:34px;margin:0;line-height:1.1}
 .memo{margin-top:6px;background:#fff7e0;border-radius:10px;padding:6px 10px;font-size:15px}
 .ac{display:flex;flex-direction:column;gap:7px}
 .b{border:0;border-radius:12px;padding:11px 12px;font-weight:800;font-size:16px;color:#fff;text-align:center;text-decoration:none;display:block}
+.nowa{font-size:15px;color:#7a5a00;background:#fff6d6;border-radius:12px;padding:10px 12px;line-height:1.35}.sm.on{background:#fde2dc;border-color:#c2402b;color:#9b2c1c;font-weight:700}
 .bwa{background:var(--green)}.bcall{background:var(--blue)}.bgo{background:var(--or)}
 .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .m{border:2px solid var(--line);background:#fff;border-radius:10px;padding:7px 4px;font-size:13.5px;font-weight:800;color:var(--mute)}
@@ -153,6 +154,10 @@ async function load(){
 const TEST={id:'TEST',name:'ТЕСТ — отработка на себе',niche:'other',grp:'Тест',phone:'+7 701 743 80 61',wa:'77017438061',head:'Мурат Базылжанович',addr:'Алматы, ул. Каменистая, 23',km:0,lat:43.22556,lon:76.96411,note:'Здесь можно нажимать всё подряд и потом нажать «Сбросить».'};
 function all(){return [TEST].concat(C,Object.values(X))}
 function stageOf(id){const m=M[id]||{};if(m.no)return 'no';if(m.visit)return 'visit';if(m.meet)return 'meet';if(m.yes)return 'yes';if(m.inv)return 'inv';if(m.miss)return 'miss';return ''}
+const MOB=new Set(['700','701','702','703','704','705','706','707','708','747','750','751','760','761','762','763','764','771','775','776','777','778']);
+function isMob(d){d=dig(d);if(d.length===10)d='7'+d;if(d.length===11&&d[0]==='8')d='7'+d.slice(1);return d.length===11&&d[0]==='7'&&MOB.has(d.slice(1,4))?d:''}
+function waNum(c){const m=M[c.id]||{};if(m.nowa)return '';if(m.wa&&isMob(m.wa))return isMob(m.wa);if(c.wa&&isMob(c.wa))return isMob(c.wa);
+ for(const x of String(c.phone||'').split(/[,;]/)){const d=isMob(x);if(d)return d}return ''}
 function hasPh(c){return !!(dig(c.phone)||dig(c.wa))}
 // ---------- render ----------
 function kpis(){const a=all().filter(c=>c.id!=='TEST');const cnt=k=>a.filter(c=>(M[c.id]||{})[k]).length;
@@ -188,10 +193,10 @@ function card(c){const m=M[c.id]||{},st=stageOf(c.id);
  ${c.note?`<div><span>Пометка:</span> ${esc(c.note)}</div>`:''}${c.csrc?`<div style="font-size:13px"><span>Откуда контакты: ${esc(c.csrc)}</span></div>`:''}</div>
  ${stTxt?`<div class="st">${esc(stTxt)}</div>`:''}${m.memo?`<div class="memo">✎ ${esc(m.memo)}</div>`:''}</div>
  <div class="ac">
- ${hasPh(c)?`<button class="b bcall" data-a="call" data-id="${c.id}">☎ Позвонить — сценарий</button><button class="b bwa" data-a="inv" data-id="${c.id}">✉ Приглашение в WhatsApp</button>`:''}
+ ${hasPh(c)?`<button class="b bcall" data-a="call" data-id="${c.id}">☎ Позвонить — сценарий</button>`:''}${waNum(c)?`<button class="b bwa" data-a="inv" data-id="${c.id}">✉ Приглашение в WhatsApp</button>`:hasPh(c)||m.nowa?`<div class="nowa">${m.nowa?'Отмечено: нет WhatsApp':'Только городской номер — WhatsApp нет'}. Узнайте мобильный при звонке и впишите в «Заметку».</div>`:''}
  <a class="b bgo" href="${route}" target="_blank" rel="noopener">➜ Маршрут в 2ГИС</a>
  <div class="row">${STG.map(([k,l])=>`<button class="m ${k} ${m[k]?'on':''}" data-a="mk" data-k="${k}" data-id="${c.id}" aria-pressed="${!!m[k]}">${l}${k==='miss'&&m.miss?' '+m.miss:''}</button>`).join('')}</div>
- <div class="row" style="grid-template-columns:1fr 1fr${c.id==='TEST'||X[c.id]?' 1fr':''}"><button class="sm" data-a="memo" data-id="${c.id}">✎ Заметка</button><button class="sm" data-a="reset" data-id="${c.id}">↩ Сбросить</button>${X[c.id]?`<button class="sm" data-a="del" data-id="${c.id}">✕ Удалить</button>`:''}</div>
+ <div class="row" style="grid-template-columns:1fr 1fr 1fr${X[c.id]?' 1fr':''}"><button class="sm" data-a="memo" data-id="${c.id}">✎ Заметка</button><button class="sm ${m.nowa?'on':''}" data-a="nowa" data-id="${c.id}" aria-pressed="${!!m.nowa}">✆ Нет WhatsApp</button><button class="sm" data-a="reset" data-id="${c.id}">↩ Сбросить</button>${X[c.id]?`<button class="sm" data-a="del" data-id="${c.id}">✕ Удалить</button>`:''}</div>
  </div></div>`}
 let MAP=null,LAY=null;
 function drawMap(a){if(!window.L)return;if(!MAP){MAP=L.map('map').setView(HOME,12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(MAP);L.circleMarker(HOME,{radius:10,color:'#c2402b',fillOpacity:1}).addTo(MAP).bindPopup('Дом')}
@@ -217,18 +222,19 @@ function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';cle
 function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Текст скопирован'),()=>toast('Выделите текст и нажмите Ctrl+C'))}
 async function act(a,id,k){const c=find(id);M[id]=M[id]||{};const m=M[id];
  if(a==='mk'){if(k==='miss'){m.miss=(m.miss||0)+1}else m[k]=m[k]?0:Date.now();saveMark(id);draw();return}
+ if(a==='nowa'){m.nowa=m.nowa?0:Date.now();saveMark(id);draw();toast(m.nowa?'Отмечено: нет WhatsApp':'Отметка «нет WhatsApp» снята');return}
  if(a==='reset'){M[id]={};saveMark(id);draw();toast('Отметки сброшены');return}
- if(a==='memo'){MID=id;openM(`<h3>Заметка: ${esc(c.name)}</h3><label for="mmn">Имя руководителя (как обращаться)</label><input id="mmn" value="${esc(m.name||'')}"><label for="mmt">Заметка</label><textarea id="mmt" style="min-height:120px">${esc(m.memo||'')}</textarea><div class="mr"><button class="b cancel" data-c="x">Отмена</button><button class="b bwa" data-c="memo">Сохранить</button></div>`);return}
+ if(a==='memo'){MID=id;openM(`<h3>Заметка: ${esc(c.name)}</h3><label for="mmn">Имя руководителя (как обращаться)</label><input id="mmn" value="${esc(m.name||'')}"><label for="mmw">Мобильный / WhatsApp (если узнали)</label><input id="mmw" value="${esc(m.wa||'')}" placeholder="например 77011234567"><label for="mmt">Заметка</label><textarea id="mmt" style="min-height:120px">${esc(m.memo||'')}</textarea><div class="mr"><button class="b cancel" data-c="x">Отмена</button><button class="b bwa" data-c="memo">Сохранить</button></div>`);return}
  if(a==='call'){MID=id;openM(`<h3>☎ ${esc(c.name)}</h3><div class="ph" style="margin:6px 0 10px">${phones(c)}</div>${c.head?`<div>Руководитель: <b>${esc(c.head)}</b></div>`:''}${SCRIPT.map(([t,s])=>`<div class="say"><b>${esc(t)}:</b> ${esc(s)}</div>`).join('')}<p class="hint">Задача звонка — не продать, а узнать: работает ли компания, как зовут руководителя и куда прислать приглашение.</p><div class="mr"><button class="b cancel" data-c="x">Закрыть</button><button class="b" style="background:#7a8699" data-c="miss">Не дозвонился</button><button class="b bwa" data-c="toinv">Согласен — приглашение</button></div>`);return}
- if(a==='inv'){MID=id;openM(`<h3>✉ Приглашение: ${esc(c.name)}</h3><p class="hint">Проверьте имя и текст. Можно поправить прямо здесь.</p><textarea id="itx">${esc(inviteText(c))}</textarea><label for="iwa">WhatsApp</label><input id="iwa" value="${esc(dig(c.wa)||dig(c.phone).slice(0,11))}"><div class="mr"><button class="b cancel" data-c="x">Отмена</button><button class="b" style="background:var(--blue)" data-c="copy">Копировать</button><button class="b bwa" data-c="send">Открыть WhatsApp</button></div>`);return}
+ if(a==='inv'){MID=id;openM(`<h3>✉ Приглашение: ${esc(c.name)}</h3><p class="hint">Проверьте имя и текст. Можно поправить прямо здесь.</p><textarea id="itx">${esc(inviteText(c))}</textarea><label for="iwa">WhatsApp</label><input id="iwa" value="${esc(waNum(c))}"><div class="mr"><button class="b cancel" data-c="x">Отмена</button><button class="b" style="background:var(--blue)" data-c="copy">Копировать</button><button class="b bwa" data-c="send">Открыть WhatsApp</button></div>`);return}
  if(a==='del'){delete X[id];lsSet('extra',X);if(DB)try{await dbDel('extra',id)}catch(e){};draw();toast('Компания удалена')}}
 mb.addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c,c=find(MID);M[MID]=M[MID]||{};const m=M[MID];
  if(k==='x')return closeM();
- if(k==='memo'){m.name=$('mmn').value.trim();m.memo=$('mmt').value.trim();saveMark(MID);closeM();draw();toast('Заметка сохранена')}
+ if(k==='memo'){m.name=$('mmn').value.trim();m.wa=dig($('mmw').value);if(m.wa)m.nowa=0;m.memo=$('mmt').value.trim();saveMark(MID);closeM();draw();toast('Заметка сохранена')}
  if(k==='miss'){m.miss=(m.miss||0)+1;saveMark(MID);closeM();draw();toast('Отмечено: не дозвонился')}
  if(k==='toinv'){closeM();act('inv',MID)}
  if(k==='copy')copy($('itx').value);
- if(k==='send'){const n=dig($('iwa').value),u='https://wa.me/'+n+'?text='+encodeURIComponent($('itx').value);m.inv=m.inv||Date.now();saveMark(MID);closeM();draw();toast('Отмечено: пригласил');window.open(u,'whatsapp')}
+ if(k==='send'){if(!isMob($('iwa').value)){toast('Это не мобильный номер — WhatsApp на нём нет. Впишите мобильный.');return}const n=isMob($('iwa').value),u='https://wa.me/'+n+'?text='+encodeURIComponent($('itx').value);m.inv=m.inv||Date.now();saveMark(MID);closeM();draw();toast('Отмечено: пригласил');window.open(u,'whatsapp')}
  if(k==='tpl'){S.tpl=$('tpl').value;lsSet('tpl',S.tpl);if(DB)try{await dbPut('settings',{id:'tpl',value:S.tpl})}catch(e){};closeM();toast('Текст приглашения сохранён')}
  if(k==='tpld'){$('tpl').value=DEFTPL}
  if(k==='add'){const n=$('an').value.trim();if(!n){toast('Введите название');return}const id='x'+Date.now();
