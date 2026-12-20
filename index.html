@@ -21,7 +21,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid var(-
 #gate input{width:100%;font-size:20px;padding:12px;border:2px solid var(--line);border-radius:14px;text-align:center}
 #gate button{margin-top:12px;width:100%;border:0;border-radius:14px;padding:14px;background:var(--green);color:#fff;font-weight:800;font-size:19px}
 </style>
-<div id="gate"><div class="g"><h2>Панель продаж</h2><p>Введите пароль</p><input id="pw" type="password" autocomplete="current-password" aria-label="Пароль"><button id="pwb">Войти</button><p id="pwe" style="color:var(--red);margin-top:10px"></p></div></div>
+<div id="gate"><div class="g"><h2>Панель продаж</h2><p>Введите пароль</p><input id="pw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Пароль"><button id="pwb">Войти</button><p id="pwe" style="color:var(--red);margin-top:10px"></p></div></div>
 
 <style>
 .hd{background:#fff;border-bottom:1px solid var(--line)}
@@ -136,7 +136,7 @@ const lsGet=(k,d)=>{try{const v=localStorage.getItem(LS+k);return v?JSON.parse(v
 const lsSet=(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}};
 const DB=!!(CFG.url&&CFG.key);
 const H={'apikey':CFG.key,'Content-Type':'application/json'};
-function tf(u,o,ms){const c=new AbortController();const tm=setTimeout(()=>c.abort(),ms||8000);return fetch(u,Object.assign({},o,{signal:c.signal})).finally(()=>clearTimeout(tm))}
+function tf(u,o,ms){const c=new AbortController();const tm=setTimeout(()=>c.abort(),ms||8000);return fetch(u,Object.assign({},o,{signal:c.signal})).then(r=>{clearTimeout(tm);return r},er=>{clearTimeout(tm);throw er})}
 async function dbGet(t){const r=await tf(CFG.url+'/rest/v1/'+t+'?select=*',{headers:H});if(!r.ok)throw new Error(r.status);return r.json()}
 async function dbPut(t,row){const r=await tf(CFG.url+'/rest/v1/'+t,{method:'POST',headers:Object.assign({'Prefer':'resolution=merge-duplicates'},H),body:JSON.stringify(row)});if(!r.ok)throw new Error(r.status)}
 async function dbDel(t,id){await tf(CFG.url+'/rest/v1/'+t+'?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:H})}
@@ -173,7 +173,7 @@ function filtered(){const q=F.q.toLowerCase();
   if(F.stage&&!(M[c.id]||{})[F.stage])return false;
   if(q&&!((c.name+' '+(c.head||'')+' '+(c.addr||'')+' '+(c.vac||'')).toLowerCase().includes(q)))return false;return true});
  const t=a.filter(c=>c.id==='TEST');a=a.filter(c=>c.id!=='TEST');
- if(F.sort==='km')a.sort((x,y)=>(x.km??999)-(y.km??999));else if(F.sort==='name')a.sort((x,y)=>x.name.localeCompare(y.name,'ru'));else a.sort((x,y)=>((M[y.id]||{}).t||0)-((M[x.id]||{}).t||0));
+ if(F.sort==='km')a.sort((x,y)=>((x.km!=null?x.km:999)-(y.km!=null?y.km:999)));else if(F.sort==='name')a.sort((x,y)=>x.name.localeCompare(y.name,'ru'));else a.sort((x,y)=>((M[y.id]||{}).t||0)-((M[x.id]||{}).t||0));
  return t.concat(a)}
 function phones(c){const p=String(c.phone||(c.wa?'+'+dig(c.wa)+' (WhatsApp)':'')).split(/[,;]/).map(s=>s.trim()).filter(Boolean);
  return p.length?p.map(x=>{const d=dig(x);return d.length>=10?`<a href="tel:+${d.length===10?'7'+d:d}">${esc(x.replace(/\(и WhatsApp\)/,''))}</a>`:`<span>${esc(x)}</span>`}).join('<br>'):'<span class="nophone">телефон ещё не найден</span>'}
@@ -202,7 +202,7 @@ let MAP=null,LAY=null;
 function drawMap(a){if(!window.L)return;if(!MAP){MAP=L.map('map').setView(HOME,12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(MAP);L.circleMarker(HOME,{radius:10,color:'#c2402b',fillOpacity:1}).addTo(MAP).bindPopup('Дом')}
  if(LAY)LAY.remove();LAY=L.layerGroup().addTo(MAP);
  a.filter(c=>c.lat&&c.id!=='TEST').forEach(c=>{const st=stageOf(c.id);const col={yes:'#1f9d57',meet:'#6a3fc1',visit:'#2459c8',inv:'#e0701a',no:'#7a8699',miss:'#9aa4b1'}[st]||'#2459c8';
-  L.circleMarker([c.lat,c.lon],{radius:7,color:col,fillOpacity:.8}).addTo(LAY).bindPopup(`<b>${esc(c.name)}</b><br>${esc(NI[c.niche]||'')}<br>${c.km??''} км<br>${esc(c.phone||'телефон не найден')}`)});
+  L.circleMarker([c.lat,c.lon],{radius:7,color:col,fillOpacity:.8}).addTo(LAY).bindPopup(`<b>${esc(c.name)}</b><br>${esc(NI[c.niche]||'')}<br>${c.km!=null?c.km:''} км<br>${esc(c.phone||'телефон не найден')}`)});
  setTimeout(()=>MAP.invalidateSize(),50)}
 function draw(){kpis();chips();const a=filtered();
  $('cnt').textContent=`Показано ${Math.min(SHOW,a.length)} из ${a.length}`;
@@ -254,8 +254,13 @@ $('moreBtn').addEventListener('click',()=>{SHOW+=60;draw()});
 $('tplBtn').addEventListener('click',()=>{MID=null;openM(`<h3>Текст приглашения</h3><p class="hint">{Имя} заменится именем руководителя, {Компания} — названием. Звёздочки *так* в WhatsApp делают текст жирным.</p><textarea id="tpl">${esc(S.tpl)}</textarea><div class="mr"><button class="b cancel" data-c="x">Отмена</button><button class="b" style="background:#7a8699" data-c="tpld">Вернуть исходный</button><button class="b bwa" data-c="tpl">Сохранить</button></div>`)});
 $('addBtn').addEventListener('click',()=>{MID=null;openM(`<h3>Добавить компанию</h3><label for="an">Название *</label><input id="an"><label for="ap">Телефон / WhatsApp</label><input id="ap" placeholder="+7 7__ ___ __ __"><label for="ah">Руководитель</label><input id="ah"><label for="aa">Адрес</label><input id="aa"><label for="ani">Ниша</label><select id="ani">${Object.keys(NI).map(k=>`<option value="${k}">${esc(NI[k])}</option>`).join('')}</select><label for="ano">Пометка</label><input id="ano" placeholder="например: сосед мебельной компании"><div class="mr"><button class="b cancel" data-c="x">Отмена</button><button class="b bwa" data-c="add">Добавить</button></div>`)});
 // ---------- gate ----------
-async function enter(){const v=$('pw').value;const h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))).map(b=>b.toString(16).padStart(2,'0')).join('');
- if(!CFG.pw||h===CFG.pw){try{sessionStorage.setItem(LS+'ok','1')}catch(e){};$('gate').style.display='none';await load();draw()}else $('pwe').textContent='Неверный пароль'}
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function enter(){const e=$('pwe');e.style.color='var(--mute)';e.textContent='Проверяю…';
+ try{let v=$('pw').value.replace(/[\u2010-\u2015\u2212]/g,'-').replace(/\s+/g,'');const lo=v.toLowerCase(),cap=lo.charAt(0).toUpperCase()+lo.slice(1);
+  let good=!CFG.pw;if(!good){for(const t of [v,cap,lo]){if(await sha(t)===CFG.pw){good=true;break}}}
+  if(!good){e.style.color='var(--red)';e.textContent='Неверный пароль';return}
+  try{sessionStorage.setItem(LS+'ok','1')}catch(x){};e.textContent='Загружаю базу…';await load();$('gate').style.display='none';draw()}
+ catch(x){e.style.color='var(--red)';e.textContent='Ошибка: '+(x&&x.message||x)+'. Откройте в Chrome и обновите страницу.'}}
 $('pwb').addEventListener('click',enter);$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
 let ok=false;try{ok=sessionStorage.getItem(LS+'ok')==='1'}catch(e){}
 if(!CFG.pw||ok){$('gate').style.display='none';load().then(draw)}
