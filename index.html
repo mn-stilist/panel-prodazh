@@ -22,7 +22,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid var(-
 #gate button{margin-top:12px;width:100%;border:0;border-radius:14px;padding:14px;background:var(--green);color:#fff;font-weight:800;font-size:19px}
 </style>
 <div id="gate"><div class="g"><h2>Панель продаж</h2><p>Введите пароль</p><input id="pw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Пароль"><button id="pwb">Войти</button><p id="pwe" style="color:var(--red);margin-top:10px"></p></div></div>
-<script>setTimeout(function(){if(typeof enter!=='function'){var e=document.getElementById('pwe');if(e){e.style.color='#c2402b';e.innerHTML='Панель не запустилась в этом браузере. Откройте ссылку в <b>Google Chrome</b>.'}}},4000)</script>
+<script>setTimeout(function(){if(!window.__panelOK){var e=document.getElementById('pwe');if(e){e.style.color='#c2402b';e.innerHTML='Панель не запустилась в этом браузере. Откройте ссылку в <b>Google Chrome</b>.'}}},4000)</script>
 
 <style>
 .hd{background:#fff;border-bottom:1px solid var(--line)}
@@ -274,6 +274,7 @@ async function enter(){const e=$('pwe');e.style.color='var(--mute)';e.textConten
 $('pwb').addEventListener('click',enter);$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
 let ok=false;try{ok=sessionStorage.getItem(LS+'ok')==='1'}catch(e){}
 if(!CFG.pw||ok){$('gate').style.display='none';load().then(draw)}
+window.__panelOK=1;
 }
 </script>
 </body></html>
