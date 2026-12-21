@@ -21,7 +21,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid var(-
 #gate input{width:100%;font-size:20px;padding:12px;border:2px solid var(--line);border-radius:14px;text-align:center}
 #gate button{margin-top:12px;width:100%;border:0;border-radius:14px;padding:14px;background:var(--green);color:#fff;font-weight:800;font-size:19px}
 </style>
-<div id="gate"><div class="g"><h2>Панель продаж</h2><p>Введите пароль</p><input id="pw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Пароль"><button id="pwb">Войти</button><p id="pwe" style="color:var(--red);margin-top:10px"></p><p style="font-size:12px;color:#99a;margin-top:14px">версия 21.12-b</p></div></div>
+<div id="gate"><div class="g"><h2>Панель продаж</h2><p>Введите пароль</p><input id="pw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Пароль"><button id="pwb">Войти</button><p id="pwe" style="color:var(--red);margin-top:10px"></p><p style="font-size:12px;color:#99a;margin-top:14px">версия 21.12-c</p></div></div>
 <script>window.onerror=function(m,u,l){var e=document.getElementById('pwe');if(e){e.style.color='#c2402b';e.textContent='Ошибка: '+m+' (строка '+l+')'}};window.addEventListener('unhandledrejection',function(ev){var e=document.getElementById('pwe');if(e){e.style.color='#c2402b';e.textContent='Ошибка: '+(ev.reason&&ev.reason.message||ev.reason)}});
 setTimeout(function(){if(!window.__panelOK){var e=document.getElementById('pwe');if(e){e.style.color='#c2402b';e.innerHTML='Панель не запустилась в этом браузере. Откройте ссылку в <b>Google Chrome</b>.'}}},4000)</script>
 
@@ -118,7 +118,6 @@ h1{font-size:34px;margin:0;line-height:1.1}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="config.js"></script>
 <script>
-{
 const CFG=window.PANEL_CFG||{};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -276,6 +275,5 @@ $('pwb').addEventListener('click',enter);$('pw').addEventListener('keydown',e=>{
 let ok=false;try{ok=sessionStorage.getItem(LS+'ok')==='1'}catch(e){}
 if(!CFG.pw||ok){$('gate').style.display='none';load().then(draw)}
 window.__panelOK=1;
-}
 </script>
 </body></html>
